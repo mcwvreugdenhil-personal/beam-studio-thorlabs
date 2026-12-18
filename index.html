@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e2b">
+  <title>Beam Studio · Thorlabs breadboard study</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Beam Studio home"><span class="brand-mark" aria-hidden="true">↗</span> BEAM<span>STUDIO</span></a>
+    <span class="project-name">Optical studies <span>/</span> Thorlabs breadboard</span>
+    <span class="local-badge"><i></i> INTERACTIVE VIEWER</span>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Scene information and controls">
+      <div class="eyebrow">REAL COMPONENTS / VERSION 02</div>
+      <h1>Real hardware.<br>Clear direction.</h1>
+      <p class="intro">A green Thorlabs laser, two mounted achromats and a beam block. Manufacturer STEP geometry, assembled on a metric breadboard.</p>
+      <section class="specs" aria-label="Optical dimensions">
+        <div><span>Focusing / recollimating</span><strong>30 / 150 <small>mm</small></strong></div>
+        <div><span>Board / M6 grid</span><strong>600 × 300 / 25 <small>mm</small></strong></div>
+        <div><span>Optical-axis height</span><strong>120 <small>mm</small></strong></div>
+      </section>
+      <section class="control-section">
+        <h2>Viewpoint</h2>
+        <div class="view-buttons" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="perspective" aria-pressed="true" data-testid="view-perspective">Perspective</button>
+          <button type="button" data-view="top" aria-pressed="false" data-testid="view-top">Top</button>
+          <button type="button" data-view="side" aria-pressed="false" data-testid="view-side">Side</button>
+        </div>
+      </section>
+      <section class="control-section layers">
+        <h2>Scene layers</h2>
+        <label><span><i class="layer-dot envelope-dot"></i>Beam envelopes</span><input id="toggle-beams" type="checkbox" checked data-testid="toggle-beams"></label>
+        <label><span><i class="layer-dot ray-dot"></i>Illustrative rays</span><input id="toggle-rays" type="checkbox" checked data-testid="toggle-rays"></label>
+        <label><span><i class="layer-dot label-dot"></i>Annotations</span><input id="toggle-labels" type="checkbox" checked data-testid="toggle-labels"></label>
+      </section>
+      <details class="assumptions" open>
+        <summary>CAD provenance & limits</summary>
+        <p>Official Thorlabs STEP models, including glass, retaining rings, posts and mounts. M6 screws are simplified. The two-lens beam overlay is schematic: catalog working distances, illustrative diameters, no 532 nm ray trace. Review model, not an alignment-certified design.</p>
+        <p>Manufacturer CAD is shown for illustration. Model geometry can be downloaded by anyone viewing this public website. No source CAD library or internal engineering files are published.</p>
+      </details>
+      <div class="sidebar-footer"><span class="status-dot"></span><span id="scene-status" role="status">Preparing scene</span></div>
+    </aside>
+    <section class="stage-column" aria-label="Interactive optical assembly">
+      <div class="stage" id="stage" data-testid="stage" aria-busy="true">
+        <div class="stage-heading"><span class="eyebrow">THORLABS / METRIC BREADBOARD</span><span class="stage-subtitle">Official CAD · schematic light</span></div>
+        <canvas id="scene-canvas" aria-label="Interactive 3D Thorlabs laser, two lenses and beam block on a metric breadboard. Drag to orbit, scroll to zoom, right-drag to pan." data-testid="scene-canvas"></canvas>
+        <div class="annotation-layer" id="annotations" aria-hidden="true">
+          <span class="annotation" id="label-source"><i></i>CPS532-C2 · 532 nm</span>
+          <span class="annotation" id="label-lens"><i></i>AC254-030-A-ML</span>
+          <span class="annotation" id="label-waist"><i></i>Nominal waist</span>
+          <span class="annotation" id="label-second"><i></i>AC254-150-A-ML</span>
+          <span class="annotation" id="label-output"><i></i>LB1/M · beam block</span>
+        </div>
+        <div class="loading-overlay" id="loading" role="status"><span class="spinner"></span><strong>Building your perspective</strong><span>Loading optical assembly…</span></div>
+        <div class="error-overlay" id="load-error" role="alert" hidden><span class="error-icon">!</span><h2>Unable to open the scene</h2><p id="error-message"></p><p>The model could not be loaded. Check your connection, try a current browser with WebGL enabled, and reload the page.</p><button id="retry" type="button">Retry loading</button></div>
+        <div class="stage-bottom"><span class="interaction-hint">Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Right-drag to pan</span><button type="button" id="screenshot" class="capture-button" data-testid="screenshot" disabled>↓ Capture PNG</button></div>
+        <div class="axis-key" aria-hidden="true"><span class="axis-x">X → beam</span><span>Y ↑</span><span>Z ↗</span></div>
+      </div>
+      <section class="transport" aria-label="Illustrative pulse animation">
+        <div class="transport-top"><div><span class="eyebrow">FOLLOW THE LIGHT</span><p>Illustrative pulse travel <span id="phase-label">0%</span></p></div><a class="preview-link" href="./output/preview.png" download>↓ Rendered preview</a></div>
+        <div class="transport-controls">
+          <button type="button" id="play-pause" class="play-button" aria-label="Pause animation" aria-pressed="true" data-testid="play-pause" disabled>Ⅱ</button>
+          <button type="button" id="restart" class="restart-button" aria-label="Restart animation" title="Restart animation" data-testid="restart" disabled>↺</button>
+          <div class="scrubber"><label class="sr-only" for="timeline">Illustrative pulse travel progress</label><input id="timeline" type="range" min="0" max="1" step="0.001" value="0" data-testid="timeline" disabled><div class="timeline-labels"><span>SOURCE</span><span>FOCUS / RECOLLIMATE</span><span>BLOCK</span></div></div>
+          <label class="speed-label" for="speed">Speed<select id="speed" data-testid="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        </div>
+      </section>
+      <footer class="model-note"><span class="status-dot"></span>Official Thorlabs CAD · complete mounting stacks · schematic beam · review assembly</footer>
+    </section>
+  </main>
+  <script type="module">
+    import('./viewer.js').catch(error => {
+      document.getElementById('loading').hidden = true;
+      document.getElementById('load-error').hidden = false;
+      document.getElementById('stage').setAttribute('aria-busy', 'false');
+      document.getElementById('error-message').textContent = `Viewer initialization failed: ${error.message}`;
+      document.getElementById('scene-status').textContent = 'Viewer unavailable';
+      window.__viewerState = Object.freeze({ loaded: false, error: error.message });
+    });
+    document.getElementById('retry').addEventListener('click', () => location.reload());
+  </script>
+</body>
+</html>
